@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { hasValidSupabaseConfig, supabase } from '../lib/supabase';
+import { useAuth } from '../lib/auth';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 
 /**
@@ -22,6 +23,7 @@ function mapAuthError(message: string, t: (key: TranslationKey) => string): stri
 /** Écran d'authentification Supabase (connexion / inscription). */
 export default function AuthPage() {
   const { t } = useI18n();
+  const { enterLocalMode } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -183,6 +185,20 @@ export default function AuthPage() {
               {mode === 'login' ? t('auth.createOne') : t('auth.logIn')}
             </button>
           </p>
+        </div>
+
+        {/* Mode démonstration locale : utilisable sans compte ni schéma. */}
+        <div className="mt-5 rounded-2xl border border-line/90 bg-glass/5 p-5 text-center">
+          <p className="text-sm font-medium text-fg">{t('auth.localMode')}</p>
+          <p className="mt-1 text-xs text-mut">{t('auth.localModeHint')}</p>
+          <button
+            type="button"
+            className="btn btn-ghost mt-3"
+            onClick={enterLocalMode}
+          >
+            <Sparkles size={15} className="text-accent" />
+            {t('auth.localModeCta')}
+          </button>
         </div>
       </div>
     </div>

@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "test:gpa": "node scripts/test-gpa.mjs",
+    "test:localmode": "node scripts/test-localmode.mjs",
     "verify:supabase": "node scripts/verify-supabase.mjs",
     "preview": "vite preview",
     "tauri": "tauri"

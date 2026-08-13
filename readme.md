@@ -136,6 +136,19 @@ un seed **côté client** identique à `demo-seed.sql` (3 sessions — Automne 2
 Hiver 2025, Automne 2025 active — et 6 cours fictifs) — marqué par un badge
 « Données de démonstration » avec bouton de suppression.
 
+## Mode démonstration locale (sans compte)
+
+L'écran de connexion propose « Explorer en mode démonstration locale » :
+- **Aucun compte ni serveur requis** : toutes les données (sessions, cours, notes)
+sont stockées dans `localStorage`, sur cet appareil uniquement.
+- **Fonctionnalités identiques** : CRUD complet, dashboard/GPA, onboarding 3 étapes,
+thème et langue — la couche `src/lib/localmode.ts` réplique exactement les formes
+de données Supabase (la façade `src/lib/queries.ts` bascule automatiquement).
+- Un badge « Démo locale » s'affiche dans la barre latérale ; « Se déconnecter »
+(dans Réglages) quitte le mode local et revient à l'écran de connexion.
+- Tests : `node scripts/test-localmode.mjs` (23 assertions : CRUD, jointures
+courses↔grades, seed, invariant session active, cascades).
+
 ## Personnalisation
 
 - **Textes** : `src/lib/i18n.tsx` (dictionnaire `fr` / `en` ; ajoutez une clé dans les

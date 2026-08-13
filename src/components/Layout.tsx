@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
+import { useAuth } from '../lib/auth';
 import Onboarding from './Onboarding';
 
 /** Logo Noteo : marque ambre sur fond sombre, typographie Space Grotesk. */
@@ -27,6 +28,7 @@ function LogoMark({ size = 34 }: { size?: number }) {
 export default function Layout() {
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme } = useTheme();
+  const { localMode } = useAuth();
 
   const navItems = [
     { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
@@ -48,6 +50,12 @@ export default function Layout() {
             <p className="mt-1 text-[11px] leading-none text-mut">{t('app.tagline')}</p>
           </div>
         </div>
+
+        {localMode && (
+          <p className="mt-4 rounded-lg border border-accent/25 bg-accent/10 px-2.5 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-accent">
+            {t('nav.localBadge')}
+          </p>
+        )}
 
         <nav className="mt-8 flex flex-1 flex-col gap-1">
           {navItems.map(({ to, label, icon: Icon }) => (
@@ -99,6 +107,11 @@ export default function Layout() {
           <div className="flex items-center gap-2.5">
             <LogoMark size={30} />
             <p className="font-display text-base font-bold text-fg">{t('app.name')}</p>
+            {localMode && (
+              <span className="rounded-md border border-accent/25 bg-accent/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-accent">
+                {t('nav.localBadge')}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-1">
             <button type="button" className="btn-icon" onClick={toggleTheme} aria-label={t('nav.theme')}>

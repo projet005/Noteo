@@ -27,8 +27,9 @@ function Splash() {
  * sinon le layout applicatif (avec ses routes imbriquées).
  */
 function Gate() {
-  const { authReady, session } = useAuth();
+  const { authReady, session, localMode } = useAuth();
 
+  if (localMode) return <Layout />;
   if (!authReady) return <Splash />;
   if (!session) return <AuthPage />;
   return (

@@ -1,5 +1,28 @@
 import { supabase } from './supabase';
 import type { Course, CourseRow, LetterGrade, SeasonName, Semester } from './types';
+import {
+  isLocalMode,
+  localClearDemoData,
+  localCreateCourse,
+  localCreateSemester,
+  localDeleteCourse,
+  localDeleteSemester,
+  localFetchCourses,
+  localFetchSemesters,
+  localIsDemoLoaded,
+  localSeedDemoData,
+  localSetActiveSemester,
+  localUpdateCourse,
+  localUpdateSemester,
+} from './localmode';
+
+/**
+ * Facade données de Noteo.
+ *
+ * Mode normal : Supabase (schéma 4 tables — profiles/semesters/courses/grades).
+ * Mode démonstration locale : stockage localStorage (aucun compte requis) —
+ * les formes de données sont identiques, les pages n'ont pas à changer.
+ */
 
 /* ------------------------------------------------------------------ */
 /* Lectures                                                             */
@@ -32,6 +55,7 @@ function mapCourseRow(row: CourseRow): Course {
 }
 
 export async function fetchSemesters(userId: string): Promise<Semester[]> {
+  if (isLocalMode()) return localFetchSemesters(userId);
   const { data, error } = await supabase
     .from('semesters')
     .select('*')
@@ -43,6 +67,7 @@ export async function fetchSemesters(userId: string): Promise<Semester[]> {
 }
 
 export async function fetchCourses(userId: string): Promise<Course[]> {
+  if (isLocalMode()) return localFetchCourses(userId);
   const { data, error } = await supabase
     .from('courses')
     .select(COURSE_SELECT)
@@ -63,6 +88,7 @@ export interface SemesterInput {
 }
 
 export async function createSemester(userId: string, input: SemesterInput): Promise<string | null> {
+  if (isLocalMode()) return localCreateSemester(userId, input);
   const { data, error } = await supabase
     .from('semesters')
     .insert({ user_id: userId, ...input })
@@ -73,17 +99,20 @@ export async function createSemester(userId: string, input: SemesterInput): Prom
 }
 
 export async function updateSemester(id: string, input: SemesterInput): Promise<void> {
+  if (isLocalMode()) return localUpdateSemester(id, input);
   const { error } = await supabase.from('semesters').update(input).eq('id', id);
   if (error) throw error;
 }
 
 export async function deleteSemester(id: string): Promise<void> {
+  if (isLocalMode()) return localDeleteSemester(id);
   const { error } = await supabase.from('semesters').delete().eq('id', id);
   if (error) throw error;
 }
 
 /** Une seule session active à la fois (tout désactiver, puis activer). */
 export async function setActiveSemester(userId: string, id: string): Promise<void> {
+  if (isLocalMode()) return localSetActiveSemester(userId, id);
   const { error: clearError } = await supabase
     .from('semesters')
     .update({ is_active: false })
@@ -142,6 +171,7 @@ async function upsertGrade(
 }
 
 export async function createCourse(userId: string, input: CourseInput): Promise<void> {
+  if (isLocalMode()) return localCreateCourse(userId, input);
   const { data, error } = await supabase
     .from('courses')
     .insert({
@@ -163,6 +193,7 @@ export async function updateCourse(
   id: string,
   input: CourseInput,
 ): Promise<void> {
+  if (isLocalMode()) return localUpdateCourse(userId, id, input);
   const { error } = await supabase
     .from('courses')
     .update({
@@ -178,6 +209,7 @@ export async function updateCourse(
 }
 
 export async function deleteCourse(id: string): Promise<void> {
+  if (isLocalMode()) return localDeleteCourse(id);
   // La note associée est supprimée par la cascade FK (grades.course_id).
   const { error } = await supabase.from('courses').delete().eq('id', id);
   if (error) throw error;
@@ -188,27 +220,12 @@ export async function deleteCourse(id: string): Promise<void> {
 /* -- Alignées sur demo-seed.sql : 3 sessions, 6 cours (échelle 4.33) - */
 /* ------------------------------------------------------------------ */
 
-interface DemoCourse {
-  semester: SemesterInput;
-  name: string;
-  code: string;
-  credits: number;
-  letter: LetterGrade;
-  percent: number;
+export async function seedDemoData(userId: string): Promise<{ semesters: number; courses: number }> {
+  if (isLocalMode()) return localSeedDemoData(userId);
+  return supabaseSeedDemoData(userId);
 }
 
-const DEMO_COURSES: DemoCourse[] = [
-  { semester: { name: 'Automne', year: 2024, is_active: false }, name: 'Calcul I', code: 'MATH-101', credits: 4, letter: 'A-', percent: 82 },
-  { semester: { name: 'Automne', year: 2024, is_active: false }, name: 'Intro à la programmation', code: 'INFO-101', credits: 3, letter: 'A+', percent: 94 },
-  { semester: { name: 'Hiver', year: 2025, is_active: false }, name: 'Algèbre linéaire', code: 'MATH-201', credits: 3, letter: 'B', percent: 74 },
-  { semester: { name: 'Hiver', year: 2025, is_active: false }, name: 'Bases de données', code: 'INFO-201', credits: 3, letter: 'A', percent: 86 },
-  { semester: { name: 'Hiver', year: 2025, is_active: false }, name: 'Anglais académique', code: 'ENGL-101', credits: 3, letter: 'B+', percent: 78 },
-  { semester: { name: 'Automne', year: 2025, is_active: true }, name: 'Probabilités', code: 'MATH-301', credits: 3, letter: 'A-', percent: 83 },
-];
-
-const DEMO_FLAG = 'noteo.demoLoaded';
-
-export async function seedDemoData(userId: string): Promise<{ semesters: number; courses: number }> {
+async function supabaseSeedDemoData(userId: string): Promise<{ semesters: number; courses: number }> {
   // Groupe les cours par session pour créer les lignes semesters.
   const bySemester = new Map<string, DemoCourse[]>();
   for (const course of DEMO_COURSES) {
@@ -260,11 +277,30 @@ export async function seedDemoData(userId: string): Promise<{ semesters: number;
   const gRes = await supabase.from('grades').insert(gradeRows);
   if (gRes.error) throw gRes.error;
 
-  localStorage.setItem(DEMO_FLAG, '1');
+  localStorage.setItem('noteo.demoLoaded', '1');
   return { semesters: semesterRows.length, courses: courseRows.length };
 }
 
+interface DemoCourse {
+  semester: { name: SeasonName; year: number; is_active: boolean };
+  name: string;
+  code: string;
+  credits: number;
+  letter: LetterGrade;
+  percent: number;
+}
+
+const DEMO_COURSES: DemoCourse[] = [
+  { semester: { name: 'Automne', year: 2024, is_active: false }, name: 'Calcul I', code: 'MATH-101', credits: 4, letter: 'A-', percent: 82 },
+  { semester: { name: 'Automne', year: 2024, is_active: false }, name: 'Intro à la programmation', code: 'INFO-101', credits: 3, letter: 'A+', percent: 94 },
+  { semester: { name: 'Hiver', year: 2025, is_active: false }, name: 'Algèbre linéaire', code: 'MATH-201', credits: 3, letter: 'B', percent: 74 },
+  { semester: { name: 'Hiver', year: 2025, is_active: false }, name: 'Bases de données', code: 'INFO-201', credits: 3, letter: 'A', percent: 86 },
+  { semester: { name: 'Hiver', year: 2025, is_active: false }, name: 'Anglais académique', code: 'ENGL-101', credits: 3, letter: 'B+', percent: 78 },
+  { semester: { name: 'Automne', year: 2025, is_active: true }, name: 'Probabilités', code: 'MATH-301', credits: 3, letter: 'A-', percent: 83 },
+];
+
 export async function clearDemoData(userId: string): Promise<void> {
+  if (isLocalMode()) return localClearDemoData(userId);
   // Ordre explicite (les cascades FK couvrent aussi, mais soyons sûrs).
   const gRes = await supabase.from('grades').delete().eq('user_id', userId);
   if (gRes.error) throw gRes.error;
@@ -272,9 +308,10 @@ export async function clearDemoData(userId: string): Promise<void> {
   if (cRes.error) throw cRes.error;
   const sRes = await supabase.from('semesters').delete().eq('user_id', userId);
   if (sRes.error) throw sRes.error;
-  localStorage.removeItem(DEMO_FLAG);
+  localStorage.removeItem('noteo.demoLoaded');
 }
 
 export function isDemoLoaded(): boolean {
-  return localStorage.getItem(DEMO_FLAG) === '1';
+  if (isLocalMode()) return localIsDemoLoaded();
+  return localStorage.getItem('noteo.demoLoaded') === '1';
 }
