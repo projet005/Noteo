@@ -50,6 +50,13 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 Ce sont des **clés anon publiques** (le contrôle d'accès se fait via les policies RLS
 côté Supabase, jamais via la clé). Ne stockez jamais une clé `service_role` dans le client.
 
+> ⚠️ **Clés tronquées** : la clé ci-dessus est la valeur fournie à l'origine, tronquée
+> avec des points de suspension (« … »). Collez votre clé anon **complète** (dashboard
+> Supabase → Settings → API) dans `.env`, puis relancez `npm run tauri build`.
+> `src/lib/supabase.ts` valide le format (JWT) : clé absente ou tronquée → l'écran de
+> connexion affiche un message de configuration clair (FR/EN) au lieu d'échouer
+> silencieusement.
+
 ## Structure
 
 ```
