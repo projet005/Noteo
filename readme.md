@@ -85,45 +85,24 @@ noteo-app/
     └── src/                 # main.rs + lib.rs (Builder Tauri)
 ```
 
-## Schéma Supabase attendu
+## Schéma Supabase (source de vérité : `schema.sql`)
+
+> ⚠️ Le schéma officiel est livré dans `.cluster/noteo-005/sql/schema.sql`
+> (racine de livraison du projet) et se compose de **4 tables** :
+> `profiles`, `semesters`, `courses`, **`grades`** (note finale par cours :
+> `letter_grade` + `percentage`, `course_id UNIQUE`). Les vues `gpa_by_semester`
+> et `gpa_overall` (échelle 4.33, `security_invoker`) sont incluses, ainsi que
+> 16 policies RLS (`auth.uid() = user_id`) et les triggers `updated_at`.
+> Exécutez `schema.sql` puis `demo-seed.sql` dans le SQL Editor Supabase.
 
 ```sql
-create table public.profiles (
-  id uuid primary key references auth.users (id) on delete cascade,
-  onboarded boolean not null default false,
-  full_name text,
-  created_at timestamptz not null default now()
-);
+-- Résumé du modèle (extrait) — voir schema.sql pour la version complète :
+create table public.profiles  (id uuid primary key references auth.users (id) on delete cascade, onboarded boolean not null default false, full_name text, created_at timestamptz not null default now());
+create table public.semesters (id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles (id) on delete cascade, name text not null check (name in ('Automne','Hiver','Été')), year int not null, is_active boolean not null default false, created_at timestamptz not null default now(), unique (user_id, name, year));
+create table public.courses   (id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles (id) on delete cascade, semester_id uuid not null references public.semesters (id) on delete cascade, name text not null, code text, credits numeric(3,1) check (credits > 0), created_at timestamptz not null default now(), unique (user_id, id));
+create table public.grades    (id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles (id) on delete cascade, course_id uuid not null unique references public.courses (id) on delete cascade, letter_grade text check (letter_grade in ('A+','A','A-','B+','B','B-','C+','C','C-','D+','D','D-','F')), percentage numeric(5,2) check (percentage between 0 and 100), created_at timestamptz not null default now(), foreign key (user_id, course_id) references public.courses (user_id, id) on delete cascade);
 
-create table public.semesters (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
-  name text not null check (name in ('Automne', 'Hiver', 'Été')),
-  year int not null,
-  is_active boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
-create table public.courses (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
-  semester_id uuid not null references public.semesters (id) on delete cascade,
-  name text not null,
-  code text,
-  credits numeric not null default 3 check (credits > 0),
-  letter text check (letter in ('A+','A','A-','B+','B','B-','C+','C','C-','D+','D','D-','F')),
-  percent numeric check (percent between 0 and 100),
-  created_at timestamptz not null default now()
-);
-
--- RLS : chaque utilisateur n'accède qu'à ses propres lignes.
-alter table public.profiles  enable row level security;
-alter table public.semesters enable row level security;
-alter table public.courses   enable row level security;
-
-create policy "own profile"  on public.profiles  for all using (auth.uid() = id) with check (auth.uid() = id);
-create policy "own semester" on public.semesters for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own course"   on public.courses   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+-- RLS : 4 tables × 4 policies (select/insert/update/delete) avec auth.uid() = user_id
 ```
 
 ## Échelle de notes (GPA 4.33)
@@ -147,8 +126,9 @@ create policy "own course"   on public.courses   for all using (auth.uid() = use
 ## Données de démonstration
 
 Sans aucun cours, le tableau de bord propose « Charger les données de démonstration » :
-un seed **côté client** (4 sessions, 9 cours fictifs, session Automne 2024 active) —
-marqué par un badge « Données de démonstration » avec bouton de suppression.
+un seed **côté client** identique à `demo-seed.sql` (3 sessions — Automne 2024,
+Hiver 2025, Automne 2025 active — et 6 cours fictifs) — marqué par un badge
+« Données de démonstration » avec bouton de suppression.
 
 ## Personnalisation
 
