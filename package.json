@@ -1,12 +1,12 @@
-{
+﻿{
   "name": "noteo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Noteo — application desktop de suivi de notes pour étudiants (Tauri 2 + React)",
+  "description": "Noteo â€” application desktop de suivi de notes pour Ã©tudiants (Tauri 2 + React)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc \&\& vite build",\n    "test:gpa": "node scripts/test-gpa.mjs",\n    "verify:supabase": "node scripts/verify-supabase.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },
@@ -33,3 +33,4 @@
     "vite": "^5.4.11"
   }
 }
+
