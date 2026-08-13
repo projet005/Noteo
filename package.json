@@ -6,7 +6,9 @@
   "description": "Noteo â€” application desktop de suivi de notes pour Ã©tudiants (Tauri 2 + React)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc \&\& vite build",\n    "test:gpa": "node scripts/test-gpa.mjs",\n    "verify:supabase": "node scripts/verify-supabase.mjs",
+    "build": "tsc && vite build",
+    "test:gpa": "node scripts/test-gpa.mjs",
+    "verify:supabase": "node scripts/verify-supabase.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },
