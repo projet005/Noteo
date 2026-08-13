@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Source d'icône Noteo (SVG 1024×1024).
+  Le pipeline génère les icônes binaires (ico/png/icns) avec :
+      npm run tauri icon src-tauri/icons/app-icon-source.svg
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="200" fill="#0C0F16"/>
+  <text
+    x="512"
+    y="536"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-family="'Space Grotesk','Segoe UI',sans-serif"
+    font-size="560"
+    font-weight="700"
+    fill="#E4A94A"
+  >N</text>
+</svg>

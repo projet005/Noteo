@@ -1,0 +1,16 @@
+# Dépendances
+node_modules
+
+# Build frontend
+dist
+
+# Secrets locaux (clés Supabase)
+.env
+
+# Tauri / Rust
+src-tauri/target
+src-tauri/gen/schemas
+
+# Divers
+*.log
+.DS_Store

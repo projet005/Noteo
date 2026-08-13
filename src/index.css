@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Design system Noteo — tokens (RGB, pour compatibilité alpha)        */
+/* Sombre par défaut (classe .dark sur <html>), clair en :root.         */
+/* ------------------------------------------------------------------ */
+:root {
+  --surface: 247 246 242; /* #F7F6F2 */
+  --elevated: 255 255 255;
+  --glass: 22 24 29;
+  --line: 22 24 29;
+  --fg: 22 24 29; /* #16181D */
+  --mut: 107 114 128; /* #6B7280 */
+  --accent: 228 169 74; /* #E4A94A — ambre, unique accent */
+  --accent-ink: 22 24 29;
+  --danger: 228 87 87;
+  --ok: 76 175 125;
+}
+
+.dark {
+  --surface: 12 15 22; /* #0C0F16 */
+  --elevated: 16 20 29;
+  --glass: 255 255 255;
+  --line: 255 255 255;
+  --fg: 242 244 248; /* #F2F4F8 */
+  --mut: 154 163 178; /* #9AA3B2 */
+  --accent: 228 169 74; /* #E4A94A */
+  --accent-ink: 22 24 29;
+  --danger: 228 87 87;
+  --ok: 76 175 125;
+}
+
+@layer base {
+  html {
+    @apply bg-surface;
+  }
+  body {
+    @apply bg-surface font-sans text-fg antialiased;
+  }
+  ::selection {
+    background-color: rgb(var(--accent) / 0.3);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line)) transparent;
+  }
+}
+
+@layer components {
+  /* Verre : fond translucide + flou, bordure fine. */
+  .glass {
+    @apply border border-line/90 bg-glass/5 backdrop-blur-xl;
+  }
+
+  /* Carte standard. */
+  .card {
+    @apply rounded-2xl border border-line/90 bg-elevated/60 backdrop-blur-xl;
+  }
+
+  /* Boutons — pilule (cohérent avec le design system). */
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-accent font-semibold text-accent-ink hover:brightness-110 active:scale-[0.98];
+    box-shadow: 0 0 40px rgb(228 169 74 / 0.22);
+  }
+  .btn-ghost {
+    @apply border border-line/90 bg-glass/5 text-fg hover:bg-glass/10;
+  }
+  .btn-danger {
+    @apply border border-danger/30 bg-danger/10 text-danger hover:bg-danger/20;
+  }
+  .btn-icon {
+    @apply rounded-lg p-2 text-mut outline-none transition-colors hover:bg-glass/10 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/50;
+  }
+
+  /* Champs. */
+  .input {
+    @apply w-full rounded-xl border border-line/90 bg-glass/5 px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-mut/60 focus:border-accent/60 focus:ring-2 focus:ring-accent/25;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-mut;
+  }
+
+  /* Puce / badge. */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line/90 bg-glass/5 px-3 py-1 text-xs font-medium text-mut;
+  }
+}
