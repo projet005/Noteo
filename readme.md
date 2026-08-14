@@ -44,6 +44,7 @@ Copiez `.env` (déjà fourni, gitignoré) ou créez-le à la racine :
 
 ```
 VITE_SUPABASE_URL=https://oovdeyfixjiggygxfmtf.supabase.co
+# Clé COMPLÈTE (JWT 208 caractères) — certains affichages la tronquent visuellement (« … »).
 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vdmRleWZpeGppZ2d5Z3hmbXRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2Mjc0MzIsImV4cCI6MjEwMjIwMzQzMn0.Wp0nbVPg4Nvti8d98-Q05L1gsV8tjkDU4R1zkNYfRQ8
 ```
 
